@@ -11,37 +11,40 @@ interface Props {
 const {
   pins,
   mapId = 'locations-map',
-  initialCenter = [12.0, 45.0],
-  initialZoom = 4,
+  initialCenter = [11.5, 45.8],
+  initialZoom = 4.2,
 } = Astro.props;
 
 const containerId = `${mapId}-container`;
 ---
 
-<div
-  id={containerId}
-  class="relative w-full h-full min-h-[360px] lg:min-h-[430px] rounded-xl overflow-hidden"
-  data-pins={JSON.stringify(pins)}
-  data-center={JSON.stringify(initialCenter)}
-  data-zoom={initialZoom}
->
-  <div class="absolute top-4 left-4 right-4 z-10 flex justify-center">
-    <div id="map-filters" class="flex flex-wrap gap-1.5 px-2 py-1 bg-base-200/60 rounded-full backdrop-blur-sm"></div>
+<div class="relative w-full">
+  <!-- Clean top toolbar above/over map -->
+  <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 border-b border-[var(--hairline)] bg-[var(--surface-card)]">
+    <div id="map-filters" class="flex flex-wrap items-center gap-1.5"></div>
+    <div id="map-view-controls" class="flex items-center gap-1 font-mono text-[0.68rem]"></div>
   </div>
+
+  <!-- Map canvas container -->
+  <div
+    id={containerId}
+    class="relative w-full h-[380px] lg:h-[440px]"
+    data-pins={JSON.stringify(pins)}
+    data-center={JSON.stringify(initialCenter)}
+    data-zoom={initialZoom}
+  ></div>
 </div>
 
 <script>
-  const container = document.querySelector('[id$="-container"][data-pins]') as HTMLElement;
-  if (!container) throw new Error('Map container not found');
+  import { initMap } from './map-init';
 
-  // Lazy-load map only when the container scrolls into view (200px ahead)
-  const observer = new IntersectionObserver(
-    (entries) => {
-      if (!entries[0].isIntersecting) return;
-      observer.disconnect();
-      import('./map-init').then(({ initMap }) => initMap(container));
-    },
-    { rootMargin: '200px' }
-  );
-  observer.observe(container);
+  function mountMap() {
+    const container = document.querySelector<HTMLElement>('[id$="-container"][data-pins]');
+    if (!container || container.dataset.mapInitialized === 'true') return;
+    container.dataset.mapInitialized = 'true';
+    initMap(container);
+  }
+
+  document.addEventListener('astro:page-load', mountMap);
+  mountMap();
 </script>

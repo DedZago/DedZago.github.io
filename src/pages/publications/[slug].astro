@@ -1,8 +1,7 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { getCollection } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 import { Image } from 'astro:assets';
-import { render } from 'astro:content';
 
 export async function getStaticPaths() {
   const publications = await getCollection('publications');
@@ -16,9 +15,9 @@ const { pub } = Astro.props;
 const { Content } = await render(pub);
 
 const statusLabels = {
-  'published': { text: 'Published', class: 'badge-success' },
-  'submitted': { text: 'Submitted', class: 'badge-warning' },
-  'in-preparation': { text: 'In Preparation', class: 'badge-info' },
+  published: { text: 'Published', class: 'status-published' },
+  submitted: { text: 'Submitted', class: 'status-submitted' },
+  'in-preparation': { text: 'In Prep', class: 'status-in-prep' },
 };
 
 const formatDate = (date: Date) => {
@@ -27,50 +26,37 @@ const formatDate = (date: Date) => {
 ---
 
 <BaseLayout title={pub.data.title} description={pub.data.journal || 'Research publication'}>
-  <article class="container mx-auto px-4 py-16 max-w-4xl">
-    <!-- Back Button -->
-    <div class="mb-8">
-      <a href="/publications" class="btn btn-ghost btn-sm">
+  <article class="max-w-3xl mx-auto px-5 sm:px-8 py-14 sm:py-20">
+    <div class="mb-10">
+      <a href="/publications" class="font-mono text-xs text-base-content/55 hover:text-primary transition-colors">
         ← Back to Publications
       </a>
     </div>
 
-    <!-- Hero Image -->
-    {pub.data.image && (
-      <figure class="mb-8">
-        <Image
-          src={pub.data.image}
-          alt={pub.data.title}
-          width={1200}
-          height={600}
-          class="rounded-xl w-full object-cover max-h-96"
-          format="webp"
-        />
-      </figure>
-    )}
-
-    <!-- Title and Metadata -->
-    <header class="mb-8">
-      <h1 class="text-4xl font-bold mb-4">{pub.data.title}</h1>
-
-      <div class="flex flex-wrap gap-4 items-center text-sm text-base-content/70 mb-4">
-        <span class={`badge ${statusLabels[pub.data.status].class}`}>
+    <header class="mb-10">
+      <div class="flex flex-wrap items-center gap-3 mb-4">
+        <span class={`status-pill ${statusLabels[pub.data.status].class}`}>
           {statusLabels[pub.data.status].text}
         </span>
-        {pub.data.journal && (
-          <span class="font-medium text-primary">{pub.data.journal}</span>
-        )}
-        <span>{formatDate(pub.data.date)}</span>
+        <span class="font-mono text-xs text-base-content/50">{formatDate(pub.data.date)}</span>
       </div>
 
+      <h1 class="font-serif text-3xl sm:text-4xl font-normal leading-tight text-base-content">
+        {pub.data.title}
+      </h1>
+
+      {pub.data.journal && (
+        <p class="mt-3 font-serif italic text-lg text-primary">{pub.data.journal}</p>
+      )}
+
       {pub.data.doi && (
-        <p class="text-sm text-base-content/60">
-          <span class="font-semibold">DOI:</span>{' '}
+        <p class="mt-3 font-mono text-xs text-base-content/55">
+          DOI:{' '}
           <a
             href={`https://doi.org/${pub.data.doi}`}
             target="_blank"
             rel="noopener noreferrer"
-            class="link link-primary"
+            class="text-primary hover:opacity-75 transition-opacity"
           >
             {pub.data.doi}
           </a>
@@ -78,21 +64,32 @@ const formatDate = (date: Date) => {
       )}
     </header>
 
-    <!-- Content -->
-    <div class="prose prose-lg max-w-none mb-8">
+    {pub.data.image && (
+      <figure class="mb-10 rounded-lg overflow-hidden border border-[var(--hairline-strong)] bg-[var(--surface-card)]">
+        <Image
+          src={pub.data.image}
+          alt={pub.data.title}
+          width={1200}
+          height={600}
+          class="w-full object-cover max-h-96"
+          format="webp"
+        />
+      </figure>
+    )}
+
+    <div class="prose prose-base max-w-none text-base-content/80 leading-relaxed">
       <Content />
     </div>
 
-    <!-- Actions -->
-    <div class="flex gap-4 mt-12">
+    <div class="flex flex-wrap gap-3 mt-10 pt-8 border-t border-[var(--hairline)]">
       {pub.data.url && (
         <a
           href={pub.data.url}
           target="_blank"
           rel="noopener noreferrer"
-          class="btn btn-primary"
+          class="px-4 py-2 rounded-md bg-base-content text-base-100 text-xs font-medium hover:bg-primary hover:text-primary-content transition-colors"
         >
-          View Full Article
+          View Full Article ↗
         </a>
       )}
       {pub.data.doi && (
@@ -100,18 +97,11 @@ const formatDate = (date: Date) => {
           href={`https://doi.org/${pub.data.doi}`}
           target="_blank"
           rel="noopener noreferrer"
-          class="btn btn-outline"
+          class="px-4 py-2 rounded-md border border-[var(--hairline-strong)] text-xs font-medium text-base-content hover:border-primary/50 hover:text-primary transition-colors"
         >
-          View on DOI
+          DOI Record ↗
         </a>
       )}
-    </div>
-
-    <!-- Back Button (Bottom) -->
-    <div class="mt-16 pt-8 border-t border-base-300">
-      <a href="/publications" class="btn btn-ghost">
-        ← Back to Publications
-      </a>
     </div>
   </article>
 </BaseLayout>

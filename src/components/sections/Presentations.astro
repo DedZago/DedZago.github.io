@@ -5,137 +5,123 @@ import { ALL_PINS } from '@/lib/locationData';
 
 const presentations = await getCollection('presentations');
 const sortedPresentations = presentations.sort((a, b) => {
-  // Sort by date (newest first)
   return b.data.date.getTime() - a.data.date.getTime();
 });
 
 const typeLabels = {
-  'invited-talk': { text: 'Invited Talk', class: 'badge-primary' },
-  'invited-seminar': { text: 'Invited Seminar', class: 'badge-secondary' },
-  'poster': { text: 'Poster', class: 'badge-accent' },
-  'workshop': { text: 'Workshop', class: 'badge-info' },
+  'invited-talk': 'Invited Talk',
+  'invited-seminar': 'Invited Seminar',
+  poster: 'Poster',
+  workshop: 'Workshop',
 };
 
-// Format date as "Mon YYYY"
 const formatDate = (date: Date) => {
   return date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
 };
 ---
 
-<section id="presentations" class="py-12 lg:py-14 px-4">
-  <div class="max-w-7xl mx-auto">
-    <h2 class="text-3xl font-bold text-center mb-4">Conference Presentations</h2>
-    <p class="text-center text-base-content/70 mb-8 max-w-2xl mx-auto">
-      Selected presentations on stochastic optimization, statistical process monitoring, and decision sciences.
-    </p>
+<section id="presentations" class="editorial-section">
+  <div class="editorial-container">
+    <!-- Section header -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+      <div class="space-y-2">
+        <span class="section-index">04 / Talks &amp; Places</span>
+        <h2 class="section-heading">Conference Presentations</h2>
+      </div>
+      <p class="text-sm text-base-content/62 max-w-md leading-relaxed">
+        Selected talks on stochastic optimization, statistical process monitoring, and decision sciences, mapped alongside academic and industry stops.
+      </p>
+    </div>
 
-    <div class="grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-6 items-start">
-      <!-- Presentations List -->
-      <div class="space-y-3 order-2 lg:order-1">
+    <div class="grid lg:grid-cols-12 gap-8 items-start">
+      <!-- Left: Hairline-divided presentations index -->
+      <div class="lg:col-span-6 order-2 lg:order-1 divide-y divide-[var(--hairline)] border-t border-b border-[var(--hairline)]">
         {sortedPresentations.map((pres) => (
-          <div
+          <article
             data-content-id={pres.id}
-            class="card bg-base-100 shadow-md hover:shadow-lg transition-all cursor-pointer"
+            data-show-on-map={pres.id}
+            class="group py-4 sm:py-5 px-2 -mx-2 rounded-md hover:bg-base-200/55 transition-colors cursor-pointer"
           >
-            <div class="card-body p-4 gap-2">
-              <div class="presentation-layout">
-                <!-- Date, type, and map action -->
-                <div class="presentation-meta">
-                  <div class="text-sm font-mono text-base-content/60 whitespace-nowrap">
-                    {formatDate(pres.data.date)}
-                  </div>
-
-                  <span class={`badge badge-sm ${typeLabels[pres.data.type].class} whitespace-nowrap`}>
-                    {typeLabels[pres.data.type].text}
-                  </span>
-
-                  <button class="btn btn-ghost btn-sm btn-square" aria-label="View on map" data-show-on-map={pres.id}>
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                    </svg>
-                  </button>
+            <div class="flex items-start justify-between gap-4">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2 font-mono text-[0.68rem] uppercase tracking-wider">
+                  <span class="text-base-content/55">{formatDate(pres.data.date)}</span>
+                  <span class="text-base-content/30">·</span>
+                  <span class="text-primary">{typeLabels[pres.data.type]}</span>
                 </div>
 
-                <!-- Presentation details -->
-                <div class="presentation-content">
-                  <h3 class="font-semibold text-lg leading-tight">
-                    {pres.data.title}
-                  </h3>
-                  <p class="text-sm text-base-content/70 mt-1">
-                    {pres.data.venue}
-                    {pres.data.location && `, ${pres.data.location}`}
-                  </p>
+                <h3 class="mt-1.5 font-serif text-lg font-medium leading-snug text-base-content group-hover:text-primary transition-colors">
+                  {pres.data.title}
+                </h3>
 
-                  {pres.data.slidesUrl && (
-                    <a href={pres.data.slidesUrl} target="_blank" rel="noopener noreferrer"
-                       class="btn btn-ghost btn-xs mt-2 px-0">
-                      Slides <span aria-hidden="true">↗</span>
-                    </a>
+                <p class="mt-1 text-xs sm:text-sm text-base-content/65">
+                  {pres.data.venue}
+                  {pres.data.location && (
+                    <span class="font-mono text-xs text-base-content/50"> · {pres.data.location}</span>
                   )}
-                </div>
+                </p>
+
+                {pres.data.slidesUrl && (
+                  <a
+                    href={pres.data.slidesUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center gap-1 mt-2 font-mono text-xs text-primary hover:opacity-75 transition-opacity"
+                    onclick="event.stopPropagation()"
+                  >
+                    <span>Slides</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                )}
               </div>
+
+              <button
+                type="button"
+                class="shrink-0 mt-1 inline-flex items-center justify-center w-8 h-8 rounded-full border border-[var(--hairline)] text-base-content/45 group-hover:text-primary group-hover:border-primary/40 transition-colors cursor-pointer"
+                aria-label={`Locate ${pres.data.location || pres.data.venue} on map`}
+                title="Locate on map"
+                data-show-on-map={pres.id}
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+              </button>
             </div>
-          </div>
+          </article>
         ))}
       </div>
 
-      <!-- Interactive Map -->
-      <div class="lg:sticky lg:top-8 order-1 lg:order-2">
-        <div class="card bg-base-100 shadow-lg overflow-hidden">
-          <div class="card-body p-0">
-            <MapComponent pins={ALL_PINS} />
-          </div>
+      <!-- Right: Sticky framed interactive map -->
+      <div class="lg:col-span-6 lg:sticky lg:top-20 order-1 lg:order-2">
+        <div class="rounded-lg border border-[var(--hairline-strong)] bg-[var(--surface-card)] overflow-hidden">
+          <MapComponent pins={ALL_PINS} />
         </div>
       </div>
     </div>
   </div>
 </section>
 
-<style>
-  .presentation-layout {
-    display: grid;
-    grid-template-columns: 8.5rem minmax(0, 1fr);
-    gap: 1rem;
-    align-items: start;
-  }
-
-  .presentation-meta {
-    display: flex;
-    min-width: 0;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.55rem;
-  }
-
-  .presentation-content {
-    min-width: 0;
-  }
-
-  @media (max-width: 480px) {
-    .presentation-layout {
-      grid-template-columns: 7.5rem minmax(0, 1fr);
-      gap: 0.75rem;
-    }
-
-    .presentation-content h3 {
-      font-size: 1rem;
-    }
-  }
-</style>
-
 <script>
-  document.querySelectorAll('[data-show-on-map]').forEach((btn) => {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const id = (e.currentTarget as HTMLElement).dataset.showOnMap;
-      if (id && window.mapPins && window.locationMap) {
-        const pin = window.mapPins.find((p) => p.contentId === id);
-        if (pin) {
-          window.locationMap.flyTo(pin.coordinates[0], pin.coordinates[1], 8);
-          window.locationMap.highlightPin(pin.id);
+  function bindPresentationMapLinks() {
+    document.querySelectorAll<HTMLElement>('[data-show-on-map]').forEach((el) => {
+      if (el.dataset.mapBound) return;
+      el.dataset.mapBound = 'true';
+      el.addEventListener('click', (e) => {
+        if ((e.target as HTMLElement)?.closest('a')) return;
+        e.stopPropagation();
+        const id = el.dataset.showOnMap;
+        if (id && window.mapPins && window.locationMap) {
+          const pin = window.mapPins.find((p) => p.contentId === id);
+          if (pin) {
+            window.locationMap.flyTo(pin.coordinates[0], pin.coordinates[1], 7);
+            window.locationMap.highlightPin(pin.id);
+          }
         }
-      }
+      });
     });
-  });
+  }
+
+  document.addEventListener('astro:page-load', bindPresentationMapLinks);
+  bindPresentationMapLinks();
 </script>

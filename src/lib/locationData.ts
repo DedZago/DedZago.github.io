@@ -150,7 +150,7 @@ export const WORK_PINS: LocationPin[] = [
     location: 'Ghent, Belgium',
     coordinates: KNOWN_LOCATIONS['Ghent, Belgium'],
     contentId: 'algorithm-engineer-timefold',
-    label: 'Ghent',
+    label: 'Ghent · Timefold',
     company: 'Timefold',
   },
   {

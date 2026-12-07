@@ -6,7 +6,7 @@ const experience = await getCollection('experience');
 const sortedExperience = experience.sort((a, b) => a.data.order - b.data.order);
 
 const formatDateRange = (start: string, end?: string) => {
-  return end ? `${start} — ${end}` : start;
+  return end ? `${start} - ${end}` : start;
 };
 
 const getYear = (date?: string) => {
@@ -14,8 +14,18 @@ const getYear = (date?: string) => {
   return match ? Number(match[0]) : undefined;
 };
 
-// A dated entry without an end date is grouped under the narrowest bounded
-// experience whose date range contains it.
+// Extract explicit "**Technologies**: A, B, C" tags when present in markdown body
+const extractTechnologies = (body?: string): string[] => {
+  if (!body) return [];
+  const match = body.match(/\*\*Technologies\*\*:\s*(.+)/i);
+  if (!match) return [];
+  return match[1]
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
+};
+
+// Group single-year concurrent roles under the narrowest bounded experience containing them
 const parentByChildId = new Map<string, string>();
 
 for (const child of sortedExperience) {
@@ -31,8 +41,12 @@ for (const child of sortedExperience) {
 
       const startYear = getYear(candidate.data.startDate);
       const endYear = getYear(candidate.data.endDate);
-      return startYear !== undefined && endYear !== undefined
-        && childYear >= startYear && childYear <= endYear;
+      return (
+        startYear !== undefined &&
+        endYear !== undefined &&
+        childYear >= startYear &&
+        childYear <= endYear
+      );
     })
     .sort((a, b) => {
       const aDuration = getYear(a.data.endDate)! - getYear(a.data.startDate)!;
@@ -51,71 +65,125 @@ const experienceGroups = sortedExperience
   }));
 ---
 
-<section id="experience" class="py-12 lg:py-14 px-4">
-  <div class="max-w-6xl mx-auto">
-    <h2 class="text-3xl font-bold text-center mb-4">Experience</h2>
-    <p class="text-center text-base-content/70 mb-8 max-w-2xl mx-auto">
-      Experienced in mathematical optimization, machine learning, and statistical computing, with applications in operations research and industrial statistics.
-    </p>
+<section id="experience" class="editorial-section">
+  <div class="editorial-container">
+    <div class="section-grid">
+      <!-- Left editorial rail -->
+      <div class="section-rail">
+        <span class="section-index">02 / Experience</span>
+        <h2 class="section-heading">Career &amp; Practice</h2>
+        <p class="section-note">
+          Mathematical optimization, machine learning, and statistical computing across industry and academia.
+        </p>
+      </div>
 
-    <div class="experience-timeline">
-      {experienceGroups.map(({ primary, secondary }) => {
-        const primaryModalId = `modal-experience-${primary.id}`;
+      <!-- Right: Editorial experience ledger -->
+      <div class="divide-y divide-[var(--hairline)] border-t border-[var(--hairline)]">
+        {experienceGroups.map(({ primary, secondary }) => {
+          const primaryModalId = `modal-experience-${primary.id}`;
+          const isCurrent = primary.data.endDate?.toLowerCase() === 'present';
+          const technologies = extractTechnologies(primary.body);
 
-        return (
-          <article class="experience-group">
-            <span class="timeline-dot" aria-hidden="true"></span>
-
-            <div class:list={['experience-layout', { 'has-secondary': secondary.length > 0 }]}>
-              <button
-                type="button"
-                class="experience-card primary-card"
-                onclick={`document.getElementById('${primaryModalId}').showModal()`}
-                aria-label={`Read more about ${primary.data.title} at ${primary.data.company}`}
-              >
-                <span class="badge badge-primary badge-sm">
-                  {formatDateRange(primary.data.startDate, primary.data.endDate)}
-                </span>
-                <span class="experience-title">{primary.data.title}</span>
-                <span class="experience-company">{primary.data.company}</span>
-                <span class="experience-location">{primary.data.location}</span>
-                {primary.data.summary && (
-                  <span class="experience-summary">{primary.data.summary}</span>
-                )}
-                {primary.body && <span class="read-more">Read more <span aria-hidden="true">→</span></span>}
-              </button>
-
-              {secondary.length > 0 && (
-                <div class="secondary-column">
-                  {secondary.map((entry) => {
-                    const modalId = `modal-experience-${entry.id}`;
-                    return (
-                      <button
-                        type="button"
-                        class="experience-card secondary-card"
-                        onclick={`document.getElementById('${modalId}').showModal()`}
-                        aria-label={`Read more about ${entry.data.title} at ${entry.data.company}`}
-                      >
-                        <span class="secondary-meta">
-                          <span class="badge badge-outline badge-sm">
-                            {formatDateRange(entry.data.startDate, entry.data.endDate)}
-                          </span>
-                          <span class="concurrent-label">Concurrent</span>
-                        </span>
-                        <span class="experience-title secondary-title">{entry.data.title}</span>
-                        <span class="experience-company">{entry.data.company}</span>
-                        {entry.data.summary && (
-                          <span class="experience-summary secondary-summary">{entry.data.summary}</span>
-                        )}
-                      </button>
-                    );
-                  })}
+          return (
+            <article class="py-7 first:pt-6 last:pb-0">
+              <div class="grid sm:grid-cols-[9rem_minmax(0,1fr)] gap-3 sm:gap-6 items-baseline">
+                <!-- Left date column -->
+                <div class="flex sm:flex-col items-center sm:items-start gap-2 sm:gap-1.5">
+                  <span class="font-mono text-xs text-base-content/55 whitespace-nowrap">
+                    {formatDateRange(primary.data.startDate, primary.data.endDate)}
+                  </span>
+                  {isCurrent && (
+                    <span class="inline-flex items-center gap-1.5 font-mono text-[0.65rem] uppercase tracking-wider text-primary">
+                      <span class="w-1.5 h-1.5 rounded-full bg-primary" aria-hidden="true"></span>
+                      Current
+                    </span>
+                  )}
                 </div>
-              )}
-            </div>
-          </article>
-        );
-      })}
+
+                <!-- Right content column -->
+                <div class="min-w-0">
+                  <button
+                    type="button"
+                    class="group w-full text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary rounded-sm"
+                    onclick={`document.getElementById('${primaryModalId}').showModal()`}
+                    aria-label={`Read more about ${primary.data.title} at ${primary.data.company}`}
+                  >
+                    <div class="flex items-start justify-between gap-4">
+                      <div>
+                        <h3 class="font-serif text-xl sm:text-[1.35rem] font-medium leading-snug text-base-content group-hover:text-primary transition-colors">
+                          {primary.data.title}
+                        </h3>
+                        <p class="mt-1 text-sm">
+                          <span class="font-medium text-primary">{primary.data.company}</span>
+                          <span class="mx-1.5 text-base-content/35">·</span>
+                          <span class="text-base-content/55 font-mono text-xs">{primary.data.location}</span>
+                        </p>
+                      </div>
+
+                      {primary.body && (
+                        <span
+                          class="shrink-0 mt-1 font-mono text-xs text-base-content/40 group-hover:text-primary group-hover:translate-x-0.5 transition-all"
+                          aria-hidden="true"
+                        >
+                          details →
+                        </span>
+                      )}
+                    </div>
+
+                    {primary.data.summary && (
+                      <p class="mt-3 text-sm text-base-content/75 leading-relaxed">
+                        {primary.data.summary}
+                      </p>
+                    )}
+
+                    {technologies.length > 0 && (
+                      <p class="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[0.71rem] tracking-wide text-base-content/55">
+                        {technologies.map((tech, idx) => (
+                          <>
+                            {idx > 0 && <span class="text-base-content/25" aria-hidden="true">·</span>}
+                            <span class="text-base-content/70">{tech}</span>
+                          </>
+                        ))}
+                      </p>
+                    )}
+                  </button>
+
+                  {secondary.length > 0 && (
+                    <div class="mt-5 pl-4 border-l border-[var(--hairline-strong)] space-y-3">
+                      {secondary.map((entry) => {
+                        const modalId = `modal-experience-${entry.id}`;
+                        return (
+                          <button
+                            type="button"
+                            class="group block w-full text-left py-1 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary rounded-sm"
+                            onclick={`document.getElementById('${modalId}').showModal()`}
+                            aria-label={`Read more about ${entry.data.title} at ${entry.data.company}`}
+                          >
+                            <div class="flex flex-wrap items-baseline justify-between gap-2">
+                              <span class="text-sm font-medium text-base-content group-hover:text-primary transition-colors">
+                                {entry.data.title}
+                              </span>
+                              <span class="font-mono text-[0.68rem] text-base-content/45">
+                                {formatDateRange(entry.data.startDate, entry.data.endDate)} · Concurrent
+                              </span>
+                            </div>
+                            <p class="text-xs text-base-content/60 mt-0.5">{entry.data.company}</p>
+                            {entry.data.summary && (
+                              <p class="text-xs text-base-content/65 mt-1 leading-relaxed line-clamp-2">
+                                {entry.data.summary}
+                              </p>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
     </div>
 
     {sortedExperience.map(async (entry) => {
@@ -134,184 +202,3 @@ const experienceGroups = sortedExperience
     })}
   </div>
 </section>
-
-<style>
-  .experience-timeline {
-    position: relative;
-    display: grid;
-    gap: 1.25rem;
-    padding-left: 2.5rem;
-  }
-
-  .experience-timeline::before {
-    content: '';
-    position: absolute;
-    top: 0.5rem;
-    bottom: 0.5rem;
-    left: 0.45rem;
-    width: 2px;
-    background: color-mix(in oklab, var(--color-base-content) 16%, transparent);
-  }
-
-  .experience-group {
-    position: relative;
-  }
-
-  .timeline-dot {
-    position: absolute;
-    top: 1.4rem;
-    left: -2.5rem;
-    width: 0.95rem;
-    height: 0.95rem;
-    border: 4px solid var(--color-base-100);
-    border-radius: 50%;
-    background: var(--color-primary);
-    box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-primary) 35%, transparent);
-    z-index: 1;
-  }
-
-  .experience-layout {
-    display: grid;
-    gap: 0.875rem;
-  }
-
-  .experience-card {
-    width: 100%;
-    min-width: 0;
-    border: 1px solid color-mix(in oklab, var(--color-base-content) 10%, transparent);
-    border-radius: 0.5rem;
-    background: var(--color-base-100);
-    color: var(--color-base-content);
-    text-align: left;
-    box-shadow: 0 0.35rem 1.1rem color-mix(in oklab, var(--color-base-content) 7%, transparent);
-    transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
-    cursor: pointer;
-  }
-
-  .experience-card:hover,
-  .experience-card:focus-visible {
-    border-color: color-mix(in oklab, var(--color-primary) 42%, transparent);
-    box-shadow: 0 0.65rem 1.6rem color-mix(in oklab, var(--color-base-content) 11%, transparent);
-    transform: translateY(-2px);
-  }
-
-  .experience-card:focus-visible {
-    outline: 2px solid var(--color-primary);
-    outline-offset: 3px;
-  }
-
-  .primary-card {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 1.1rem;
-  }
-
-  .experience-title {
-    display: block;
-    margin-top: 0.65rem;
-    font-size: 1.125rem;
-    font-weight: 700;
-    line-height: 1.3;
-  }
-
-  .experience-company {
-    display: block;
-    margin-top: 0.2rem;
-    color: var(--color-primary);
-    font-size: 0.9rem;
-    font-weight: 600;
-  }
-
-  .experience-location {
-    display: block;
-    margin-top: 0.15rem;
-    color: color-mix(in oklab, var(--color-base-content) 58%, transparent);
-    font-size: 0.82rem;
-  }
-
-  .experience-summary {
-    display: block;
-    display: -webkit-box;
-    margin-top: 0.65rem;
-    overflow: hidden;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    color: color-mix(in oklab, var(--color-base-content) 80%, transparent);
-    font-size: 0.9rem;
-    line-height: 1.55;
-  }
-
-  .read-more {
-    display: block;
-    margin-top: auto;
-    padding-top: 0.65rem;
-    color: var(--color-primary);
-    font-size: 0.78rem;
-    font-weight: 700;
-  }
-
-  .secondary-column {
-    display: grid;
-    align-content: start;
-    gap: 0.65rem;
-  }
-
-  .secondary-card {
-    display: block;
-    padding: 0.85rem;
-    border-left: 3px solid color-mix(in oklab, var(--color-primary) 65%, transparent);
-    box-shadow: 0 0.2rem 0.8rem color-mix(in oklab, var(--color-base-content) 6%, transparent);
-  }
-
-  .secondary-meta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-  }
-
-  .concurrent-label {
-    color: color-mix(in oklab, var(--color-base-content) 48%, transparent);
-    font-size: 0.68rem;
-    font-weight: 700;
-    text-transform: uppercase;
-  }
-
-  .secondary-title {
-    margin-top: 0.6rem;
-    font-size: 0.98rem;
-  }
-
-  .secondary-summary {
-    display: -webkit-box;
-    margin-top: 0.65rem;
-    overflow: hidden;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-    font-size: 0.8rem;
-    line-height: 1.45;
-  }
-
-  @media (min-width: 768px) {
-    .experience-timeline {
-      padding-left: 3rem;
-    }
-
-    .timeline-dot {
-      left: -3rem;
-    }
-
-    .experience-layout.has-secondary {
-      grid-template-columns: minmax(0, 1.65fr) minmax(15rem, 1fr);
-      align-items: stretch;
-    }
-  }
-
-  @media (max-width: 767px) {
-    .secondary-column {
-      padding-left: 0.75rem;
-      border-left: 1px solid color-mix(in oklab, var(--color-primary) 25%, transparent);
-    }
-  }
-</style>

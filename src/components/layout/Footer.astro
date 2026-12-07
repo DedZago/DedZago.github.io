@@ -3,22 +3,31 @@ import { getEntry } from 'astro:content';
 import SocialLinks from '@/components/common/SocialLinks.astro';
 
 const about = await getEntry('about', 'index');
-const { socialLinks, title } = about.data;
+const { socialLinks, title, location, email } = about.data;
 ---
 
-<footer class="footer footer-center gap-4 p-6 bg-base-200 text-base-content">
-  <aside>
-    <p class="font-bold text-lg">
-      Daniele Zago
-    </p>
-    <p>{title}</p>
-    <p class="text-sm text-base-content/70">
-      © {new Date().getFullYear()} - Built with Astro
-    </p>
-  </aside>
-  <nav>
-    <div class="grid grid-flow-col gap-4">
-      <SocialLinks links={socialLinks} size="md" />
+<footer class="border-t border-[var(--hairline)] py-10 mt-8">
+  <div class="editorial-container flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+    <div class="space-y-1">
+      <p class="font-serif text-lg text-base-content">Daniele Zago</p>
+      <p class="text-xs text-base-content/55 font-mono">
+        {title} · {location}
+      </p>
     </div>
-  </nav>
+
+    <div class="flex flex-wrap items-center gap-4">
+      <a
+        href={`mailto:${email}`}
+        class="font-mono text-xs text-base-content/60 hover:text-primary transition-colors"
+      >
+        {email}
+      </a>
+      <span class="hidden sm:inline-block h-3.5 w-px bg-[var(--hairline-strong)]" aria-hidden="true"></span>
+      <SocialLinks links={socialLinks} size="sm" />
+      <span class="hidden sm:inline-block h-3.5 w-px bg-[var(--hairline-strong)]" aria-hidden="true"></span>
+      <span class="font-mono text-[0.72rem] text-base-content/45">
+        © {new Date().getFullYear()}
+      </span>
+    </div>
+  </div>
 </footer>

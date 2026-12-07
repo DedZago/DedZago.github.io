@@ -8,47 +8,229 @@ const about = await getEntry('about', 'index');
 const { name, title, subtitle, bio, profileImage, email, socialLinks } = about.data;
 ---
 
-<section id="about-me" class="hero bg-base-100 px-4 py-10 sm:py-12 lg:py-16">
-  <div class="hero-content flex-col lg:flex-row-reverse gap-8 lg:gap-12 max-w-6xl mx-auto p-0">
-    <!-- Profile Image -->
-    <div class="flex-shrink-0">
-      <Image
-        src={profileImage}
-        alt={name}
-        width={400}
-        height={400}
-        class="rounded-xl shadow-xl w-52 sm:w-64 lg:w-72 xl:w-80"
-        loading="eager"
-        fetchpriority="high"
-        format="webp"
-      />
+<section id="about-me" class="pt-10 pb-16 sm:pt-14 sm:pb-20 lg:pt-16 lg:pb-24">
+  <div class="editorial-container">
+    <!-- Top metadata bar -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-8 mb-10 sm:mb-14 border-b border-[var(--hairline)] font-mono text-[0.72rem] tracking-wider uppercase text-base-content/55">
+      <div class="inline-flex items-center gap-2">
+        <span class="w-1.5 h-1.5 rounded-full bg-primary" aria-hidden="true"></span>
+        <span>{title}</span>
+      </div>
+      <span>Ghent, Belgium · 51.05°N, 3.72°E</span>
     </div>
 
-    <!-- Text Content -->
-    <div class="text-center lg:text-left">
-      <h1 class="text-4xl lg:text-5xl font-bold leading-tight" transition:name="hero-name">
-        {name}
-      </h1>
-      <p class="text-xl lg:text-2xl text-primary mt-2">
-        {title}
-      </p>
-      {subtitle && (
-        <p class="hero-subtitle text-lg text-base-content/70 mt-2" set:html={subtitle}></p>
-      )}
-      <div class="mt-4 prose prose-base lg:prose-lg max-w-2xl" set:html={bio} />
+    <!-- Main asymmetric editorial grid -->
+    <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+      <!-- Left: Typographic narrative -->
+      <div class="lg:col-span-7 flex flex-col">
+        <h1
+          class="font-serif text-5xl sm:text-6xl lg:text-[4.35rem] font-normal leading-[1.03] tracking-[-0.025em] text-base-content"
+          transition:name="hero-name"
+        >
+          {name}
+        </h1>
 
-      <!-- Action Buttons -->
-      <div class="mt-6 flex flex-wrap items-center gap-2 sm:gap-3 justify-center lg:justify-start">
-        <a href={`mailto:${email}`} class="btn btn-primary btn-sm sm:btn-md gap-2">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
-            <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
-            <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
+        {subtitle && (
+          <p
+            class="hero-subtitle font-serif italic text-xl sm:text-2xl text-base-content/75 mt-4 leading-snug"
+            set:html={subtitle}
+          />
+        )}
+
+        <div
+          class="mt-7 text-[0.98rem] sm:text-[1.04rem] leading-[1.78] text-base-content/78 max-w-[54ch] hero-bio"
+          set:html={bio}
+        />
+
+        <!-- Actions -->
+        <div class="mt-9 flex flex-wrap items-center gap-3">
+          <a
+            href={`mailto:${email}`}
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-base-content text-base-100 text-[0.84rem] font-medium hover:bg-primary hover:text-primary-content transition-colors"
+          >
+            <span>Get in touch</span>
+            <span aria-hidden="true" class="text-xs">→</span>
+          </a>
+
+          <CVDownloadButton />
+
+          <span class="hidden sm:inline-block h-5 w-px bg-[var(--hairline-strong)] mx-1" aria-hidden="true"></span>
+
+          <SocialLinks links={socialLinks} size="md" />
+        </div>
+
+        <!-- Subtle domain index -->
+        <div class="mt-12 pt-6 border-t border-[var(--hairline)] grid grid-cols-3 gap-4 max-w-lg">
+          <div>
+            <p class="font-mono text-[0.66rem] uppercase tracking-wider text-base-content/45">Focus</p>
+            <p class="mt-1 text-xs sm:text-[0.82rem] text-base-content/85">Optimization &amp; Statistics</p>
+          </div>
+          <div>
+            <p class="font-mono text-[0.66rem] uppercase tracking-wider text-base-content/45">Stack</p>
+            <p class="mt-1 text-xs sm:text-[0.82rem] text-base-content/85">Java, Quarkus, Rust, Julia</p>
+          </div>
+          <div>
+            <p class="font-mono text-[0.66rem] uppercase tracking-wider text-base-content/45">Background</p>
+            <p class="mt-1 text-xs sm:text-[0.82rem] text-base-content/85">Ph.D. University of Padua</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Portrait + subtle interactive stochastic convergence figure -->
+      <div class="lg:col-span-5 flex flex-col gap-5 lg:pl-4">
+        <figure class="relative max-w-sm lg:max-w-none mx-auto lg:mx-0 w-full">
+          <div class="p-2.5 rounded-xl border border-[var(--hairline-strong)] bg-[var(--surface-card)]">
+            <Image
+              src={profileImage}
+              alt={name}
+              width={480}
+              height={480}
+              class="rounded-lg w-full aspect-square object-cover"
+              loading="eager"
+              fetchpriority="high"
+              format="webp"
+            />
+          </div>
+        </figure>
+
+        <!-- Minimal Tufte-inspired interactive stochastic optimization contour figure -->
+        <div
+          class="max-w-sm lg:max-w-none mx-auto lg:mx-0 w-full rounded-xl border border-[var(--hairline)] bg-[var(--surface-card)] px-4 py-3"
+          aria-label="Interactive stochastic optimization trajectory illustration"
+        >
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="font-mono text-[0.65rem] tracking-wider uppercase text-base-content/50">
+              Fig. 01: Stochastic descent trace
+            </span>
+            <button
+              type="button"
+              id="resample-trace-btn"
+              class="font-mono text-[0.65rem] tracking-wide text-primary hover:opacity-75 transition-opacity cursor-pointer"
+              title="Sample a new stochastic optimization trajectory"
+            >
+              resample ↻
+            </button>
+          </div>
+          <svg
+            id="optimization-figure"
+            viewBox="0 0 320 112"
+            class="w-full h-auto block overflow-visible"
+            role="img"
+            aria-label="Contour level sets and a converging stochastic optimization path"
+          >
+            <!-- Subtle level-set contours around optimum (242, 54) -->
+            <g fill="none" stroke="currentColor" class="text-base-content/14" stroke-width="0.9">
+              <ellipse cx="242" cy="54" rx="18" ry="11" transform="rotate(-14 242 54)" />
+              <ellipse cx="242" cy="54" rx="40" ry="24" transform="rotate(-14 242 54)" />
+              <ellipse cx="242" cy="54" rx="68" ry="39" transform="rotate(-14 242 54)" />
+              <ellipse cx="242" cy="54" rx="102" ry="56" transform="rotate(-14 242 54)" />
+              <ellipse cx="242" cy="54" rx="142" ry="74" transform="rotate(-14 242 54)" stroke-dasharray="2 3" />
+            </g>
+            <!-- Optimum crosshair -->
+            <g class="text-secondary" stroke="currentColor" stroke-width="1">
+              <line x1="237" y1="54" x2="247" y2="54" />
+              <line x1="242" y1="49" x2="242" y2="59" />
+            </g>
+            <!-- Dynamic trajectory path -->
+            <path
+              id="trace-path"
+              d=""
+              fill="none"
+              stroke="var(--color-primary)"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <g id="trace-nodes"></g>
+            <text
+              x="251"
+              y="47"
+              class="fill-base-content/55 font-mono"
+              font-size="8.5"
+            >
+              x*
+            </text>
           </svg>
-          Contact
-        </a>
-        <CVDownloadButton />
-        <SocialLinks links={socialLinks} />
+        </div>
       </div>
     </div>
   </div>
 </section>
+
+<style>
+  .hero-bio :global(strong) {
+    color: var(--color-base-content);
+    font-weight: 550;
+  }
+</style>
+
+<script>
+  function generateTrajectory() {
+    const pathEl = document.getElementById('trace-path');
+    const nodesEl = document.getElementById('trace-nodes');
+    if (!pathEl || !nodesEl) return;
+
+    const targetX = 242;
+    const targetY = 54;
+    let x = 22 + Math.random() * 28;
+    let y = 18 + Math.random() * 76;
+
+    const points: Array<[number, number]> = [[x, y]];
+    const steps = 16;
+
+    for (let k = 1; k <= steps; k++) {
+      // Robbins-Monro diminishing step size a_k = c / (k + 2)^0.72
+      const lr = 0.42 / Math.pow(k + 1.2, 0.45);
+      const noiseScale = 16 / Math.pow(k, 0.85);
+      const nx = (Math.random() - 0.5) * noiseScale;
+      const ny = (Math.random() - 0.5) * noiseScale;
+      x = x + lr * (targetX - x) + nx;
+      y = y + lr * (targetY - y) + ny;
+      x = Math.max(10, Math.min(310, x));
+      y = Math.max(10, Math.min(102, y));
+      points.push([x, y]);
+    }
+    points.push([targetX, targetY]);
+
+    const d = points
+      .map(([px, py], idx) => `${idx === 0 ? 'M' : 'L'} ${px.toFixed(1)} ${py.toFixed(1)}`)
+      .join(' ');
+
+    pathEl.setAttribute('d', d);
+
+    // Subtle stroke draw animation when motion is allowed
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!prefersReduced && pathEl instanceof SVGPathElement) {
+      const length = pathEl.getTotalLength();
+      pathEl.style.transition = 'none';
+      pathEl.style.strokeDasharray = `${length}`;
+      pathEl.style.strokeDashoffset = `${length}`;
+      pathEl.getBoundingClientRect();
+      pathEl.style.transition = 'stroke-dashoffset 900ms cubic-bezier(0.22, 1, 0.36, 1)';
+      pathEl.style.strokeDashoffset = '0';
+    }
+
+    // Render subtle iteration markers
+    nodesEl.innerHTML = points
+      .filter((_, idx) => idx === 0 || idx === points.length - 1 || idx % 4 === 0)
+      .map(([px, py], idx, arr) => {
+        const isEnd = idx === arr.length - 1;
+        const r = isEnd ? 3 : 1.9;
+        const fill = isEnd ? 'var(--color-primary)' : 'var(--surface-card)';
+        return `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${r}" fill="${fill}" stroke="var(--color-primary)" stroke-width="1.25" />`;
+      })
+      .join('');
+  }
+
+  function initTrace() {
+    generateTrajectory();
+    const btn = document.getElementById('resample-trace-btn');
+    if (btn && !btn.dataset.bound) {
+      btn.dataset.bound = 'true';
+      btn.addEventListener('click', generateTrajectory);
+    }
+  }
+
+  document.addEventListener('astro:page-load', initTrace);
+  initTrace();
+</script>

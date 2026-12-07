@@ -1,69 +1,89 @@
 ---
-const themes = [
-  { name: 'light', label: 'Light' },
-  { name: 'dark', label: 'Dark' },
-  { name: 'synthwave', label: 'Synthwave' },
-  { name: 'retro', label: 'Retro' },
-  { name: 'valentine', label: 'Valentine' },
-  { name: 'dim', label: 'Dim' },
-];
 ---
 
-<div class="dropdown dropdown-end">
-  <label tabindex="0" class="btn btn-ghost btn-circle">
-    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
-    </svg>
-  </label>
-  <ul tabindex="0" class="dropdown-content z-[1] menu p-2 shadow-lg bg-base-100 rounded-box w-52 max-h-80 overflow-y-auto">
-    {themes.map((theme) => (
-      <li>
-        <button
-          class="theme-btn flex items-center gap-3"
-          data-theme={theme.name}
-        >
-          <div class="flex gap-1">
-            <span class="w-2 h-4 rounded bg-primary" data-theme={theme.name}></span>
-            <span class="w-2 h-4 rounded bg-secondary" data-theme={theme.name}></span>
-            <span class="w-2 h-4 rounded bg-accent" data-theme={theme.name}></span>
-          </div>
-          {theme.label}
-        </button>
-      </li>
-    ))}
-  </ul>
-</div>
+<button
+  type="button"
+  class="theme-toggle-btn inline-flex items-center justify-center w-8 h-8 rounded-full border border-[var(--hairline)] text-base-content/75 hover:text-primary hover:border-primary/40 transition-colors cursor-pointer"
+  aria-label="Toggle color theme"
+  title="Toggle light / dark theme"
+>
+  <!-- Sun icon (shown in dark mode) -->
+  <svg
+    class="theme-icon-sun w-4 h-4 hidden"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.75"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+  </svg>
+
+  <!-- Moon icon (shown in light mode) -->
+  <svg
+    class="theme-icon-moon w-4 h-4"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.75"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+  </svg>
+</button>
+
+<style>
+  :global(html[data-theme="dark"]) .theme-icon-sun {
+    display: block;
+  }
+  :global(html[data-theme="dark"]) .theme-icon-moon {
+    display: none;
+  }
+  :global(html[data-theme="light"]) .theme-icon-sun {
+    display: none;
+  }
+  :global(html[data-theme="light"]) .theme-icon-moon {
+    display: block;
+  }
+</style>
 
 <script>
-  function applySavedTheme() {
-    const theme = localStorage.getItem('theme') || 'light';
+  const DARK_THEMES = new Set(['dark', 'dim', 'synthwave']);
+
+  function getResolvedTheme(): 'light' | 'dark' {
+    const stored = localStorage.getItem('theme');
+    if (stored) return DARK_THEMES.has(stored) ? 'dark' : 'light';
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+
+  function applyTheme(theme: 'light' | 'dark') {
     document.documentElement.setAttribute('data-theme', theme);
   }
 
-  // Use event delegation because Astro replaces the selector's DOM on navigation.
   document.addEventListener('click', (event) => {
     const target = event.target;
     if (!(target instanceof Element)) return;
+    const btn = target.closest('.theme-toggle-btn');
+    if (!btn) return;
 
-    const button = target.closest('.theme-btn');
-    if (!button) return;
-
-    const theme = button.getAttribute('data-theme');
-    if (theme) {
-      document.documentElement.setAttribute('data-theme', theme);
-      localStorage.setItem('theme', theme);
-    }
+    const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    const next = current === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    localStorage.setItem('theme', next);
   });
 
-  // Copy the active theme to the incoming document before Astro swaps it in.
   document.addEventListener('astro:before-swap', (event) => {
-    const theme =
-      localStorage.getItem('theme') ||
-      document.documentElement.getAttribute('data-theme') ||
-      'light';
-    event.newDocument.documentElement.setAttribute('data-theme', theme);
+    event.newDocument.documentElement.setAttribute('data-theme', getResolvedTheme());
   });
 
-  document.addEventListener('astro:page-load', applySavedTheme);
-  applySavedTheme();
+  document.addEventListener('astro:page-load', () => {
+    applyTheme(getResolvedTheme());
+  });
+
+  applyTheme(getResolvedTheme());
 </script>

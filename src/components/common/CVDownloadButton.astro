@@ -2,30 +2,48 @@
 import { getEntry } from 'astro:content';
 
 const about = await getEntry('about', 'index');
-const cvLinks = about.data.cvLinks || { english: '/pdf/zago_cv_english.pdf', italian: '/pdf/zago_cv_italian.pdf' };
+const cvLinks = about.data.cvLinks || {
+  english: '/pdf/zago_cv_english.pdf',
+  italian: '/pdf/zago_cv_italian.pdf',
+};
 ---
 
-<div class="dropdown dropdown-end inline-flex">
-  <label tabindex="0" class="btn btn-outline btn-sm sm:btn-md gap-2">
-    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-      <path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z" clip-rule="evenodd" />
-    </svg>
-    Download CV
-    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-      <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+<div class="dropdown dropdown-bottom sm:dropdown-end inline-flex">
+  <label
+    tabindex="0"
+    class="inline-flex items-center gap-2 px-4 py-2 rounded-md border border-[var(--hairline-strong)] text-[0.84rem] font-medium text-base-content hover:border-primary/50 hover:text-primary transition-colors cursor-pointer"
+  >
+    <span>Curriculum Vitae</span>
+    <svg class="w-3.5 h-3.5 opacity-60" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+      <path
+        fill-rule="evenodd"
+        d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+        clip-rule="evenodd"
+      />
     </svg>
   </label>
-  <ul tabindex="0" class="dropdown-content z-[1] menu p-2 shadow-lg bg-base-100 rounded-box w-52">
+  <ul
+    tabindex="0"
+    class="dropdown-content mt-2 z-30 p-1.5 w-44 rounded-lg border border-[var(--hairline-strong)] bg-base-100 shadow-lg flex flex-col gap-0.5"
+  >
     <li>
-      <a href={cvLinks.english} download class="flex items-center gap-2">
-        <span class="text-lg">🇬🇧</span>
-        English
+      <a
+        href={cvLinks.english}
+        download
+        class="flex items-center justify-between px-3 py-2 rounded-md text-xs text-base-content/85 hover:bg-base-200/80 hover:text-primary transition-colors"
+      >
+        <span>English PDF</span>
+        <span class="font-mono text-[0.65rem] text-base-content/45">EN</span>
       </a>
     </li>
     <li>
-      <a href={cvLinks.italian} download class="flex items-center gap-2">
-        <span class="text-lg">🇮🇹</span>
-        Italiano
+      <a
+        href={cvLinks.italian}
+        download
+        class="flex items-center justify-between px-3 py-2 rounded-md text-xs text-base-content/85 hover:bg-base-200/80 hover:text-primary transition-colors"
+      >
+        <span>Italiano PDF</span>
+        <span class="font-mono text-[0.65rem] text-base-content/45">IT</span>
       </a>
     </li>
   </ul>

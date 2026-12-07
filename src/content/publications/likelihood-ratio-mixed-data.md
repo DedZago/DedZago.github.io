@@ -2,7 +2,7 @@
 title: "Likelihood-ratio monitoring of processes with mixed data"
 date: 2025-08-22
 journal: "Journal of Quality Technology"
-status: in-preparation
+status: submitted
 image: "@assets/images/publications/lrt-akde-showcase.png"
 order: 6
 ---

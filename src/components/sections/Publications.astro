@@ -1,326 +1,440 @@
 ---
-import { getCollection } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 import { Image } from 'astro:assets';
-import { render } from 'astro:content';
 
 const software = await getCollection('software');
 const sortedSoftware = software.sort((a, b) => a.data.order - b.data.order);
 
 const publications = await getCollection('publications');
 const publishedPapers = publications
-  .filter(p => p.data.status === 'published')
+  .filter((p) => p.data.status === 'published')
   .sort((a, b) => {
     if (a.data.order !== b.data.order) return a.data.order - b.data.order;
     return b.data.date.getTime() - a.data.date.getTime();
   });
 
 const unpublishedPapers = publications
-  .filter(p => p.data.status !== 'published')
+  .filter((p) => p.data.status !== 'published')
   .sort((a, b) => {
     if (a.data.order !== b.data.order) return a.data.order - b.data.order;
     return b.data.date.getTime() - a.data.date.getTime();
   });
 
 const statusLabels = {
-  'published': { text: 'Published', class: 'badge-success' },
-  'submitted': { text: 'Submitted', class: 'badge-warning' },
-  'in-preparation': { text: 'In Prep', class: 'badge-info' },
+  published: { text: 'Published', class: 'status-published' },
+  submitted: { text: 'Submitted', class: 'status-submitted' },
+  'in-preparation': { text: 'In Prep', class: 'status-in-prep' },
 };
 ---
 
-<section id="publications" class="py-12 lg:py-14 px-4 bg-base-200">
-  <div class="max-w-7xl mx-auto">
-    <h2 class="text-3xl font-bold text-center mb-4">Publications & Software</h2>
-    <p class="text-center text-base-content/70 mb-8 max-w-2xl mx-auto">
-      Research in statistical computing, mathematical optimization, and decision sciences.
-    </p>
-
-    {/* Software Section */}
-    {sortedSoftware.length > 0 && (
-      <div class="mb-10">
-        <h3 class="text-xl font-bold mb-4">Software</h3>
-        <div class="grid gap-5 md:grid-cols-2">
-          {sortedSoftware.map(async (pkg, index) => {
-            const { Content } = await render(pkg);
-            const modalId = `modal-software-${index}`;
-            return (
-              <>
-                <div
-                  class="card min-w-0 max-w-full overflow-hidden bg-base-100 shadow-xl lg:card-side hover:shadow-2xl transition-all duration-300 cursor-pointer hover:-translate-y-1"
-                  onclick={`document.getElementById('${modalId}').showModal()`}
-                >
-                  {pkg.data.image && (
-                    <figure class="min-w-0 overflow-hidden lg:w-1/3">
-                      <Image
-                        src={pkg.data.image}
-                        alt={pkg.data.title}
-                        width={600}
-                        height={400}
-                        class="h-full w-full object-cover"
-                        format="webp"
-                        quality={90}
-                      />
-                    </figure>
-                  )}
-                  <div class="card-body min-w-0 lg:w-2/3 p-5 gap-2">
-                    <h4 class="card-title min-w-0 flex-wrap">
-                      <span class="software-name">{pkg.data.title}</span>
-                      {pkg.data.language && (
-                        <span class="badge badge-outline badge-sm">{pkg.data.language}</span>
-                      )}
-                    </h4>
-                    {pkg.data.journal && (
-                      <p class="text-sm text-primary italic">{pkg.data.journal}</p>
-                    )}
-                    <div class="text-sm line-clamp-3">
-                      <Content />
-                    </div>
-                    <p class="text-xs text-base-content/60 italic mt-2">Click to read more</p>
-                  </div>
-                </div>
-
-                {/* Modal for software */}
-                <dialog id={modalId} class="modal modal-bottom sm:modal-middle">
-                  <div class="modal-box max-w-3xl">
-                    <form method="dialog">
-                      <button class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2">✕</button>
-                    </form>
-                    {pkg.data.image && (
-                      <figure class="mb-4">
-                        <Image
-                          src={pkg.data.image}
-                          alt={pkg.data.title}
-                          width={800}
-                          height={400}
-                          class="rounded-xl w-full object-cover"
-                          format="webp"
-                        />
-                      </figure>
-                    )}
-                    <h3 class="font-bold text-2xl mb-2">
-                      {pkg.data.title}
-                      {pkg.data.language && (
-                        <span class="badge badge-outline badge-sm ml-2">{pkg.data.language}</span>
-                      )}
-                    </h3>
-                    {pkg.data.journal && (
-                      <p class="text-sm text-primary italic mb-4">{pkg.data.journal}</p>
-                    )}
-                    <div class="prose prose-sm max-w-none">
-                      <Content />
-                    </div>
-                    <div class="flex gap-3 mt-6 justify-end">
-                      {pkg.data.journalUrl && (
-                        <a href={pkg.data.journalUrl} target="_blank" rel="noopener noreferrer"
-                           class="btn btn-outline btn-sm" onclick="event.stopPropagation()">
-                          Paper
-                        </a>
-                      )}
-                      <a href={pkg.data.githubUrl} target="_blank" rel="noopener noreferrer"
-                         class="btn btn-primary btn-sm gap-2" onclick="event.stopPropagation()">
-                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                          <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
-                        </svg>
-                        Source Code
-                      </a>
-                    </div>
-                  </div>
-                  <form method="dialog" class="modal-backdrop">
-                    <button>close</button>
-                  </form>
-                </dialog>
-              </>
-            );
-          })}
-        </div>
+<section id="publications" class="editorial-section">
+  <div class="editorial-container">
+    <div class="section-grid">
+      <!-- Left editorial rail -->
+      <div class="section-rail">
+        <span class="section-index">03 / Research</span>
+        <h2 class="section-heading">Publications &amp; Software</h2>
+        <p class="section-note">
+          Peer-reviewed work and open-source tools in statistical computing, process monitoring, and stochastic optimization.
+        </p>
       </div>
-    )}
 
-    {/* Published Papers Section */}
-    {publishedPapers.length > 0 && (
-      <div class="mb-10">
-        <h3 class="text-xl font-bold mb-4">Published Articles</h3>
-        <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {publishedPapers.map(async (pub, index) => {
-            const { Content } = await render(pub);
-            const modalId = `modal-pub-${index}`;
-            return (
-              <>
-                <div
-                  class="card bg-base-100 shadow-xl hover:shadow-2xl transition-all duration-300 cursor-pointer hover:-translate-y-1"
-                  onclick={`document.getElementById('${modalId}').showModal()`}
-                >
-                  {pub.data.image && (
-                    <figure class="px-3 pt-3">
-                      <Image
-                        src={pub.data.image}
-                        alt={pub.data.title}
-                        width={800}
-                        height={500}
-                        class="rounded-lg object-cover h-36 w-full"
-                        format="webp"
-                        quality={90}
-                      />
-                    </figure>
-                  )}
-                  <div class="card-body p-5 gap-2">
-                    <h4 class="card-title text-lg">
-                      {pub.data.title}
-                    </h4>
-                    {pub.data.journal && (
-                      <p class="text-sm text-primary italic">{pub.data.journal}</p>
-                    )}
-                    <div class="text-sm text-base-content/70 line-clamp-3">
-                      <Content />
-                    </div>
-                    <p class="text-xs text-base-content/60 italic mt-2">Click to read more</p>
-                  </div>
-                </div>
+      <!-- Right: Research showcase -->
+      <div class="space-y-12 min-w-0">
+        {/* Software */}
+        {sortedSoftware.length > 0 && (
+          <div>
+            <div class="flex items-center justify-between pb-3 mb-5 border-b border-[var(--hairline)]">
+              <h3 class="font-mono text-xs uppercase tracking-widest text-base-content/55">
+                Open-Source Software
+              </h3>
+              <span class="font-mono text-[0.7rem] text-base-content/40">
+                {sortedSoftware.length.toString().padStart(2, '0')}
+              </span>
+            </div>
 
-                {/* Modal for publication */}
-                <dialog id={modalId} class="modal modal-bottom sm:modal-middle">
-                  <div class="modal-box max-w-3xl">
-                    <form method="dialog">
-                      <button class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2">✕</button>
-                    </form>
-                    {pub.data.image && (
-                      <figure class="mb-4">
-                        <Image
-                          src={pub.data.image}
-                          alt={pub.data.title}
-                          width={800}
-                          height={400}
-                          class="rounded-xl w-full object-cover"
-                          format="webp"
-                        />
-                      </figure>
-                    )}
-                    <h3 class="font-bold text-2xl mb-2">{pub.data.title}</h3>
-                    {pub.data.journal && (
-                      <p class="text-sm text-primary italic mb-4">{pub.data.journal}</p>
-                    )}
-                    <div class="prose prose-sm max-w-none">
-                      <Content />
-                    </div>
-                    {pub.data.url && (
-                      <div class="mt-6 flex justify-end">
-                        <a href={pub.data.url} target="_blank" rel="noopener noreferrer"
-                           class="btn btn-primary btn-sm" onclick="event.stopPropagation()">
-                          View Article
-                        </a>
+            <div class="space-y-5">
+              {sortedSoftware.map(async (pkg, index) => {
+                const { Content } = await render(pkg);
+                const modalId = `modal-software-${index}`;
+                return (
+                  <>
+                    <article
+                      class="group grid md:grid-cols-[14rem_minmax(0,1fr)] rounded-lg border border-[var(--hairline)] bg-[var(--surface-card)] overflow-hidden hover:border-primary/45 transition-colors cursor-pointer"
+                      onclick={`document.getElementById('${modalId}').showModal()`}
+                    >
+                      {pkg.data.image && (
+                        <figure class="border-b md:border-b-0 md:border-r border-[var(--hairline)] bg-base-200/40 overflow-hidden">
+                          <Image
+                            src={pkg.data.image}
+                            alt={pkg.data.title}
+                            width={600}
+                            height={400}
+                            class="h-44 md:h-full w-full object-cover group-hover:scale-[1.02] transition-transform duration-500"
+                            format="webp"
+                            quality={90}
+                          />
+                        </figure>
+                      )}
+                      <div class="p-5 sm:p-6 flex flex-col min-w-0">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                          <h4 class="font-serif text-xl font-medium text-base-content group-hover:text-primary transition-colors break-words">
+                            {pkg.data.title}
+                          </h4>
+                          {pkg.data.language && (
+                            <span class="font-mono text-[0.7rem] uppercase tracking-wider text-base-content/50">
+                              {pkg.data.language}
+                            </span>
+                          )}
+                        </div>
+
+                        {pkg.data.journal && (
+                          <p class="mt-1 font-serif italic text-sm text-primary">{pkg.data.journal}</p>
+                        )}
+
+                        <div class="mt-3 text-sm text-base-content/72 leading-relaxed line-clamp-3">
+                          <Content />
+                        </div>
+
+                        <div class="mt-auto pt-4 flex flex-wrap items-center justify-between gap-3">
+                          <div class="flex items-center gap-4">
+                            <a
+                              href={pkg.data.githubUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              class="font-mono text-xs text-base-content/75 hover:text-primary transition-colors"
+                              onclick="event.stopPropagation()"
+                            >
+                              Source Code ↗
+                            </a>
+                            {pkg.data.journalUrl && (
+                              <a
+                                href={pkg.data.journalUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="font-mono text-xs text-base-content/75 hover:text-primary transition-colors"
+                                onclick="event.stopPropagation()"
+                              >
+                                Paper ↗
+                              </a>
+                            )}
+                          </div>
+                          <span class="font-mono text-[0.7rem] text-base-content/40 group-hover:text-primary transition-colors">
+                            details →
+                          </span>
+                        </div>
                       </div>
-                    )}
-                  </div>
-                  <form method="dialog" class="modal-backdrop">
-                    <button>close</button>
-                  </form>
-                </dialog>
-              </>
-            );
-          })}
-        </div>
-      </div>
-    )}
+                    </article>
 
-    {/* Unpublished Papers Section - Enhanced Cards */}
-    {unpublishedPapers.length > 0 && (
-      <div>
-        <h3 class="text-xl font-bold mb-4">Under Review & In Preparation</h3>
-        <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {unpublishedPapers.map(async (pub, index) => {
-            const { Content } = await render(pub);
-            const modalId = `modal-unpub-${index}`;
-            return (
-              <>
-                <div
-                  class="card bg-base-100 shadow-xl hover:shadow-2xl transition-all duration-300 cursor-pointer hover:-translate-y-1"
-                  onclick={`document.getElementById('${modalId}').showModal()`}
-                >
-                  {pub.data.image && (
-                    <figure class="px-3 pt-3">
-                      <Image
-                        src={pub.data.image}
-                        alt={pub.data.title}
-                        width={800}
-                        height={500}
-                        class="rounded-lg object-cover h-32 w-full"
-                        format="webp"
-                        quality={90}
-                      />
-                    </figure>
-                  )}
-                  <div class="card-body p-5 gap-2">
-                    <h4 class="card-title text-base">
-                      {pub.data.title}
-                      <span class={`badge ${statusLabels[pub.data.status].class} badge-xs shrink-0 whitespace-nowrap`}>
-                        {statusLabels[pub.data.status].text}
-                      </span>
-                    </h4>
-                    {pub.data.journal && (
-                      <p class="text-sm text-primary italic">{pub.data.journal}</p>
-                    )}
-                    <div class="text-sm text-base-content/70 line-clamp-3">
-                      <Content />
-                    </div>
-                    <p class="text-xs text-base-content/60 italic mt-2">Click to read more</p>
-                  </div>
-                </div>
-
-                {/* Modal for unpublished publication */}
-                <dialog id={modalId} class="modal modal-bottom sm:modal-middle">
-                  <div class="modal-box max-w-3xl">
-                    <form method="dialog">
-                      <button class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2">✕</button>
-                    </form>
-                    {pub.data.image && (
-                      <figure class="mb-4">
-                        <Image
-                          src={pub.data.image}
-                          alt={pub.data.title}
-                          width={800}
-                          height={400}
-                          class="rounded-xl w-full object-cover"
-                          format="webp"
-                        />
-                      </figure>
-                    )}
-                    <h3 class="font-bold text-2xl mb-2">
-                      {pub.data.title}
-                      <span class={`badge ${statusLabels[pub.data.status].class} badge-sm ml-2 shrink-0 whitespace-nowrap`}>
-                        {statusLabels[pub.data.status].text}
-                      </span>
-                    </h3>
-                    {pub.data.journal && (
-                      <p class="text-sm text-primary italic mb-4">{pub.data.journal}</p>
-                    )}
-                    <div class="prose prose-sm max-w-none">
-                      <Content />
-                    </div>
-                    {pub.data.url && (
-                      <div class="mt-6 flex justify-end">
-                        <a href={pub.data.url} target="_blank" rel="noopener noreferrer"
-                           class="btn btn-primary btn-sm" onclick="event.stopPropagation()">
-                          Details →
-                        </a>
+                    {/* Software modal */}
+                    <dialog id={modalId} class="modal modal-bottom sm:modal-middle editorial-modal">
+                      <div class="modal-box max-w-2xl">
+                        <form method="dialog">
+                          <button
+                            class="inline-flex items-center justify-center w-8 h-8 rounded-full border border-[var(--hairline)] text-base-content/60 hover:text-base-content absolute right-5 top-5 cursor-pointer"
+                            aria-label="Close"
+                          >
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                          </button>
+                        </form>
+                        {pkg.data.image && (
+                          <figure class="mb-5 rounded-lg overflow-hidden border border-[var(--hairline)]">
+                            <Image
+                              src={pkg.data.image}
+                              alt={pkg.data.title}
+                              width={800}
+                              height={400}
+                              class="w-full object-cover max-h-64"
+                              format="webp"
+                            />
+                          </figure>
+                        )}
+                        <div class="flex flex-wrap items-center gap-2.5 pr-8">
+                          <h3 class="font-serif text-2xl font-medium text-base-content">
+                            {pkg.data.title}
+                          </h3>
+                          {pkg.data.language && (
+                            <span class="font-mono text-[0.7rem] uppercase tracking-wider text-base-content/50">
+                              · {pkg.data.language}
+                            </span>
+                          )}
+                        </div>
+                        {pkg.data.journal && (
+                          <p class="mt-1 font-serif italic text-base text-primary">{pkg.data.journal}</p>
+                        )}
+                        <div class="mt-5 pt-4 border-t border-[var(--hairline)] prose prose-sm max-w-none text-base-content/80">
+                          <Content />
+                        </div>
+                        <div class="flex flex-wrap gap-3 mt-6 justify-end">
+                          {pkg.data.journalUrl && (
+                            <a
+                              href={pkg.data.journalUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              class="px-3.5 py-1.5 rounded-md border border-[var(--hairline-strong)] text-xs font-medium text-base-content hover:border-primary/50 hover:text-primary transition-colors"
+                              onclick="event.stopPropagation()"
+                            >
+                              Read Paper ↗
+                            </a>
+                          )}
+                          <a
+                            href={pkg.data.githubUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="px-3.5 py-1.5 rounded-md bg-base-content text-base-100 text-xs font-medium hover:bg-primary hover:text-primary-content transition-colors"
+                            onclick="event.stopPropagation()"
+                          >
+                            View on GitHub ↗
+                          </a>
+                        </div>
                       </div>
-                    )}
-                  </div>
-                  <form method="dialog" class="modal-backdrop">
-                    <button>close</button>
-                  </form>
-                </dialog>
-              </>
-            );
-          })}
-        </div>
+                      <form method="dialog" class="modal-backdrop">
+                        <button>close</button>
+                      </form>
+                    </dialog>
+                  </>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Published Articles */}
+        {publishedPapers.length > 0 && (
+          <div>
+            <div class="flex items-center justify-between pb-3 mb-5 border-b border-[var(--hairline)]">
+              <h3 class="font-mono text-xs uppercase tracking-widest text-base-content/55">
+                Published Articles
+              </h3>
+              <span class="font-mono text-[0.7rem] text-base-content/40">
+                {publishedPapers.length.toString().padStart(2, '0')}
+              </span>
+            </div>
+
+            <div class="grid gap-5 sm:grid-cols-2">
+              {publishedPapers.map(async (pub, index) => {
+                const { Content } = await render(pub);
+                const modalId = `modal-pub-${index}`;
+                return (
+                  <>
+                    <article
+                      class="group flex flex-col rounded-lg border border-[var(--hairline)] bg-[var(--surface-card)] overflow-hidden hover:border-primary/45 transition-colors cursor-pointer"
+                      onclick={`document.getElementById('${modalId}').showModal()`}
+                    >
+                      {pub.data.image && (
+                        <figure class="border-b border-[var(--hairline)] bg-base-200/40 overflow-hidden">
+                          <Image
+                            src={pub.data.image}
+                            alt={pub.data.title}
+                            width={800}
+                            height={500}
+                            class="h-36 w-full object-cover group-hover:scale-[1.02] transition-transform duration-500"
+                            format="webp"
+                            quality={90}
+                          />
+                        </figure>
+                      )}
+                      <div class="p-5 flex-1 flex flex-col">
+                        <h4 class="font-serif text-[1.12rem] font-medium leading-snug text-base-content group-hover:text-primary transition-colors">
+                          {pub.data.title}
+                        </h4>
+                        {pub.data.journal && (
+                          <p class="mt-1.5 font-serif italic text-xs sm:text-sm text-primary">
+                            {pub.data.journal}
+                          </p>
+                        )}
+                        <div class="mt-2.5 text-xs sm:text-sm text-base-content/68 leading-relaxed line-clamp-3">
+                          <Content />
+                        </div>
+                        <span class="mt-auto pt-4 font-mono text-[0.7rem] text-base-content/45 group-hover:text-primary transition-colors">
+                          abstract →
+                        </span>
+                      </div>
+                    </article>
+
+                    {/* Publication modal */}
+                    <dialog id={modalId} class="modal modal-bottom sm:modal-middle editorial-modal">
+                      <div class="modal-box max-w-2xl">
+                        <form method="dialog">
+                          <button
+                            class="inline-flex items-center justify-center w-8 h-8 rounded-full border border-[var(--hairline)] text-base-content/60 hover:text-base-content absolute right-5 top-5 cursor-pointer"
+                            aria-label="Close"
+                          >
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                          </button>
+                        </form>
+                        {pub.data.image && (
+                          <figure class="mb-5 rounded-lg overflow-hidden border border-[var(--hairline)]">
+                            <Image
+                              src={pub.data.image}
+                              alt={pub.data.title}
+                              width={800}
+                              height={400}
+                              class="w-full object-cover max-h-64"
+                              format="webp"
+                            />
+                          </figure>
+                        )}
+                        <h3 class="font-serif text-2xl font-medium leading-snug text-base-content pr-8">
+                          {pub.data.title}
+                        </h3>
+                        {pub.data.journal && (
+                          <p class="mt-1.5 font-serif italic text-base text-primary">{pub.data.journal}</p>
+                        )}
+                        <div class="mt-5 pt-4 border-t border-[var(--hairline)] prose prose-sm max-w-none text-base-content/80">
+                          <Content />
+                        </div>
+                        {pub.data.url && (
+                          <div class="mt-6 flex justify-end">
+                            <a
+                              href={pub.data.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              class="px-3.5 py-1.5 rounded-md bg-base-content text-base-100 text-xs font-medium hover:bg-primary hover:text-primary-content transition-colors"
+                              onclick="event.stopPropagation()"
+                            >
+                              View Article ↗
+                            </a>
+                          </div>
+                        )}
+                      </div>
+                      <form method="dialog" class="modal-backdrop">
+                        <button>close</button>
+                      </form>
+                    </dialog>
+                  </>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Under Review & In Preparation */}
+        {unpublishedPapers.length > 0 && (
+          <div>
+            <div class="flex items-center justify-between pb-3 mb-5 border-b border-[var(--hairline)]">
+              <h3 class="font-mono text-xs uppercase tracking-widest text-base-content/55">
+                Under Review &amp; Working Papers
+              </h3>
+              <span class="font-mono text-[0.7rem] text-base-content/40">
+                {unpublishedPapers.length.toString().padStart(2, '0')}
+              </span>
+            </div>
+
+            <div class="grid gap-5 sm:grid-cols-2">
+              {unpublishedPapers.map(async (pub, index) => {
+                const { Content } = await render(pub);
+                const modalId = `modal-unpub-${index}`;
+                return (
+                  <>
+                    <article
+                      class="group flex flex-col rounded-lg border border-[var(--hairline)] bg-[var(--surface-card)] overflow-hidden hover:border-primary/45 transition-colors cursor-pointer"
+                      onclick={`document.getElementById('${modalId}').showModal()`}
+                    >
+                      {pub.data.image && (
+                        <figure class="border-b border-[var(--hairline)] bg-base-200/40 overflow-hidden">
+                          <Image
+                            src={pub.data.image}
+                            alt={pub.data.title}
+                            width={800}
+                            height={500}
+                            class="h-32 w-full object-cover group-hover:scale-[1.02] transition-transform duration-500"
+                            format="webp"
+                            quality={90}
+                          />
+                        </figure>
+                      )}
+                      <div class="p-5 flex-1 flex flex-col">
+                        <div class="flex items-start justify-between gap-2">
+                          <h4 class="font-serif text-[1.05rem] font-medium leading-snug text-base-content group-hover:text-primary transition-colors">
+                            {pub.data.title}
+                          </h4>
+                          <span class={`status-pill shrink-0 ${statusLabels[pub.data.status].class}`}>
+                            {statusLabels[pub.data.status].text}
+                          </span>
+                        </div>
+                        {pub.data.journal && (
+                          <p class="mt-1.5 font-serif italic text-xs sm:text-sm text-primary">
+                            {pub.data.journal}
+                          </p>
+                        )}
+                        <div class="mt-2.5 text-xs sm:text-sm text-base-content/68 leading-relaxed line-clamp-3">
+                          <Content />
+                        </div>
+                        <span class="mt-auto pt-4 font-mono text-[0.7rem] text-base-content/45 group-hover:text-primary transition-colors">
+                          abstract →
+                        </span>
+                      </div>
+                    </article>
+
+                    {/* Unpublished modal */}
+                    <dialog id={modalId} class="modal modal-bottom sm:modal-middle editorial-modal">
+                      <div class="modal-box max-w-2xl">
+                        <form method="dialog">
+                          <button
+                            class="inline-flex items-center justify-center w-8 h-8 rounded-full border border-[var(--hairline)] text-base-content/60 hover:text-base-content absolute right-5 top-5 cursor-pointer"
+                            aria-label="Close"
+                          >
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                          </button>
+                        </form>
+                        {pub.data.image && (
+                          <figure class="mb-5 rounded-lg overflow-hidden border border-[var(--hairline)]">
+                            <Image
+                              src={pub.data.image}
+                              alt={pub.data.title}
+                              width={800}
+                              height={400}
+                              class="w-full object-cover max-h-64"
+                              format="webp"
+                            />
+                          </figure>
+                        )}
+                        <div class="flex flex-wrap items-center gap-2.5 pr-8">
+                          <h3 class="font-serif text-2xl font-medium leading-snug text-base-content">
+                            {pub.data.title}
+                          </h3>
+                          <span class={`status-pill ${statusLabels[pub.data.status].class}`}>
+                            {statusLabels[pub.data.status].text}
+                          </span>
+                        </div>
+                        {pub.data.journal && (
+                          <p class="mt-1.5 font-serif italic text-base text-primary">{pub.data.journal}</p>
+                        )}
+                        <div class="mt-5 pt-4 border-t border-[var(--hairline)] prose prose-sm max-w-none text-base-content/80">
+                          <Content />
+                        </div>
+                        {pub.data.url && (
+                          <div class="mt-6 flex justify-end">
+                            <a
+                              href={pub.data.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              class="px-3.5 py-1.5 rounded-md bg-base-content text-base-100 text-xs font-medium hover:bg-primary hover:text-primary-content transition-colors"
+                              onclick="event.stopPropagation()"
+                            >
+                              Details ↗
+                            </a>
+                          </div>
+                        )}
+                      </div>
+                      <form method="dialog" class="modal-backdrop">
+                        <button>close</button>
+                      </form>
+                    </dialog>
+                  </>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </div>
-    )}
+    </div>
   </div>
 </section>
-
-<style>
-  .software-name {
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-</style>

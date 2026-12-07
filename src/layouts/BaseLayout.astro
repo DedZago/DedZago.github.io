@@ -19,6 +19,15 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Fonts: Newsreader (editorial serif), Inter (body sans), JetBrains Mono (technical metadata) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&display=swap"
+      rel="stylesheet"
+    />
+
     <!-- Preconnect for map tile servers -->
     <link rel="preconnect" href="https://basemaps.cartocdn.com" crossorigin />
     <link rel="preconnect" href="https://tiles.basemaps.cartocdn.com" crossorigin />
@@ -27,7 +36,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
 
-    <title>{title} | Daniele Zago</title>
+    <title>{title === 'Home' ? 'Daniele Zago | Algorithm Engineer' : `${title} | Daniele Zago`}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalURL} />
 
@@ -38,25 +47,26 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:description" content={description} />
     {image && <meta property="og:image" content={image} />}
 
-    <!-- Simple Analytics placeholder (future) -->
-    <!-- <script async defer src="https://sa.dedzago.github.io/latest.js"></script> -->
-
-    <!-- Apply the saved theme before the page is painted. -->
+    <!-- Apply the saved or system theme before the page is painted -->
     <script is:inline>
-      const savedTheme = localStorage.getItem('theme');
-      if (savedTheme) {
-        document.documentElement.setAttribute('data-theme', savedTheme);
-      }
+      (() => {
+        const stored = localStorage.getItem('theme');
+        const darkThemes = new Set(['dark', 'dim', 'synthwave']);
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const resolved = stored
+          ? (darkThemes.has(stored) ? 'dark' : 'light')
+          : (prefersDark ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', resolved);
+      })();
     </script>
 
     <ViewTransitions />
   </head>
-  <body class="min-h-screen flex flex-col">
+  <body class="min-h-screen flex flex-col bg-base-100 text-base-content font-sans antialiased selection:bg-primary/15 selection:text-primary">
     <Header />
     <main class="flex-1" transition:animate="fade">
       <slot />
     </main>
     <Footer />
-
   </body>
 </html>

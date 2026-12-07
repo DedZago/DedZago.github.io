@@ -1,57 +1,91 @@
 ---
 import ThemeSelector from './ThemeSelector.astro';
+
+const navItems = [
+  { href: '/#about-me', index: '00', label: 'About' },
+  { href: '/#education', index: '01', label: 'Education' },
+  { href: '/#experience', index: '02', label: 'Experience' },
+  { href: '/#publications', index: '03', label: 'Research' },
+  { href: '/#presentations', index: '04', label: 'Talks' },
+];
 ---
 
-<header id="main-header" class="sticky top-0 z-40 border-b border-base-300/60 bg-base-100/95 backdrop-blur transition-transform duration-300">
-  <nav class="navbar min-h-14 max-w-7xl mx-auto px-3 sm:px-6" aria-label="Primary navigation">
-  <div class="navbar-start">
-    <div class="dropdown">
-      <button type="button" class="btn btn-ghost btn-sm btn-square lg:hidden" aria-label="Open navigation menu">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h8m-8 6h16" />
-        </svg>
-      </button>
-      <ul tabindex="0" class="menu menu-sm dropdown-content mt-3 z-[1] p-2 shadow bg-base-100 rounded-box w-52">
-        <li><a href="#about-me">About</a></li>
-        <li><a href="#education">Education</a></li>
-        <li><a href="#experience">Experience</a></li>
-        <li><a href="#publications">Publications</a></li>
-        <li><a href="#presentations">Presentations</a></li>
-      </ul>
+<header
+  id="main-header"
+  class="sticky top-0 z-40 border-b border-[var(--hairline)] bg-base-100/85 backdrop-blur-md transition-transform duration-300"
+>
+  <nav class="editorial-container h-14 flex items-center justify-between gap-4" aria-label="Primary navigation">
+    <a
+      href="/"
+      class="font-serif text-[1.15rem] font-medium tracking-tight text-base-content hover:text-primary transition-colors"
+    >
+      Daniele Zago
+    </a>
+
+    <div class="hidden md:flex items-center gap-7">
+      {navItems.map((item) => (
+        <a
+          href={item.href}
+          class="group inline-flex items-baseline gap-1.5 text-[0.82rem] text-base-content/70 hover:text-base-content transition-colors"
+        >
+          <span class="font-mono text-[0.65rem] text-base-content/35 group-hover:text-primary transition-colors">
+            {item.index}
+          </span>
+          <span>{item.label}</span>
+        </a>
+      ))}
     </div>
-    <a href="/" class="btn btn-ghost btn-sm text-base sm:text-lg">Daniele Zago</a>
-  </div>
-  <div class="navbar-center hidden lg:flex">
-    <ul class="menu menu-horizontal px-1">
-      <li><a href="#about-me">About</a></li>
-      <li><a href="#education">Education</a></li>
-      <li><a href="#experience">Experience</a></li>
-      <li><a href="#publications">Publications</a></li>
-      <li><a href="#presentations">Presentations</a></li>
-    </ul>
-  </div>
-  <div class="navbar-end">
-    <ThemeSelector />
-  </div>
+
+    <div class="flex items-center gap-2">
+      <ThemeSelector />
+
+      <div class="dropdown dropdown-end md:hidden">
+        <button
+          type="button"
+          class="inline-flex items-center justify-center w-8 h-8 rounded-full border border-[var(--hairline)] text-base-content/75 hover:text-primary hover:border-primary/40 transition-colors cursor-pointer"
+          aria-label="Open navigation menu"
+        >
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h12" />
+          </svg>
+        </button>
+        <ul
+          tabindex="0"
+          class="dropdown-content mt-3 z-50 p-2 w-48 rounded-lg border border-[var(--hairline-strong)] bg-base-100 shadow-lg flex flex-col gap-0.5"
+        >
+          {navItems.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                class="flex items-baseline gap-2.5 px-3 py-2 rounded-md text-sm text-base-content/80 hover:text-primary hover:bg-base-200/70 transition-colors"
+              >
+                <span class="font-mono text-[0.65rem] text-base-content/40">{item.index}</span>
+                <span>{item.label}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
   </nav>
 </header>
 
 <script>
   let lastScrollY = window.scrollY;
   let ticking = false;
-  const header = document.getElementById('main-header');
 
   function updateHeader() {
+    const header = document.getElementById('main-header');
     const currentScrollY = window.scrollY;
 
-    if (!header) return;
+    if (!header) {
+      ticking = false;
+      return;
+    }
 
-    // Always show header at top of page
     if (currentScrollY < 100) {
       header.style.transform = 'translateY(0)';
-    }
-    // Hide when scrolling down, show when scrolling up
-    else if (currentScrollY > lastScrollY && currentScrollY > 100) {
+    } else if (currentScrollY > lastScrollY && currentScrollY > 100) {
       header.style.transform = 'translateY(-100%)';
     } else if (currentScrollY < lastScrollY) {
       header.style.transform = 'translateY(0)';
@@ -68,17 +102,5 @@ import ThemeSelector from './ThemeSelector.astro';
     }
   }
 
-  // Initialize scroll listener
   window.addEventListener('scroll', onScroll, { passive: true });
-
-  // Reset header position when modal is closed
-  document.addEventListener('click', (e) => {
-    const target = e.target as HTMLElement;
-    if (target.matches('.modal-backdrop, .modal-backdrop *')) {
-      setTimeout(() => {
-        lastScrollY = window.scrollY;
-        updateHeader();
-      }, 100);
-    }
-  });
 </script>

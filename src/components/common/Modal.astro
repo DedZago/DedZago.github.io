@@ -10,16 +10,32 @@ interface Props {
 const { id, title, company, location, dateRange } = Astro.props;
 ---
 
-<dialog id={id} class="modal modal-bottom sm:modal-middle">
-  <div class="modal-box max-w-3xl">
+<dialog id={id} class="modal modal-bottom sm:modal-middle editorial-modal">
+  <div class="modal-box max-w-2xl">
     <form method="dialog">
-      <button class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2">✕</button>
+      <button
+        class="inline-flex items-center justify-center w-8 h-8 rounded-full border border-[var(--hairline)] text-base-content/60 hover:text-base-content hover:border-[var(--hairline-strong)] transition-colors absolute right-5 top-5 cursor-pointer"
+        aria-label="Close"
+      >
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
     </form>
-    <h3 class="font-bold text-2xl mb-2">{title}</h3>
-    <p class="text-primary font-medium text-lg">{company}</p>
-    <p class="text-sm text-base-content/60 mb-1">{location}</p>
-    <div class="badge badge-primary badge-sm mb-4">{dateRange}</div>
-    <div class="prose prose-sm max-w-none mt-4">
+
+    <div class="pr-10">
+      <p class="font-mono text-xs uppercase tracking-wider text-primary mb-2">{dateRange}</p>
+      <h3 class="font-serif text-2xl sm:text-[1.75rem] font-medium leading-tight text-base-content">
+        {title}
+      </h3>
+      <p class="mt-1.5 text-sm text-base-content/75">
+        <span class="font-medium text-base-content">{company}</span>
+        <span class="mx-1.5 text-base-content/35">·</span>
+        <span>{location}</span>
+      </p>
+    </div>
+
+    <div class="mt-6 pt-5 border-t border-[var(--hairline)] prose prose-sm sm:prose-base max-w-none prose-headings:font-serif prose-strong:text-base-content text-base-content/80">
       <slot />
     </div>
   </div>
@@ -27,16 +43,3 @@ const { id, title, company, location, dateRange } = Astro.props;
     <button>close</button>
   </form>
 </dialog>
-
-<style>
-  /* Ensure modal backdrop is visible and darkens background */
-  .modal-backdrop {
-    background-color: rgba(0, 0, 0, 0.5);
-  }
-
-  /* Custom styling for modal box */
-  .modal-box {
-    max-height: 85vh;
-    overflow-y: auto;
-  }
-</style>
